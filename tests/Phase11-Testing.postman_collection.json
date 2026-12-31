@@ -1,0 +1,305 @@
+{
+	"info": {
+		"_postman_id": "phase11-testing-collection",
+		"name": "Phase 11 - Retry & Aggregates Testing",
+		"description": "Test suite for Phase 11: Retry Failed Tests and Aggregated Reporting",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. List Available Specs",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/spec/list",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"spec",
+						"list"
+					]
+				},
+				"description": "Get list of available OpenAPI specs in the system"
+			},
+			"response": []
+		},
+		{
+			"name": "2. Execute Run (with Aggregates)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Save runId for retry test",
+							"if (pm.response.code === 200) {",
+							"    const response = pm.response.json();",
+							"    pm.environment.set('runId', response.runId);",
+							"    ",
+							"    // Validate aggregates are present",
+							"    pm.test('Aggregates field exists', function() {",
+							"        pm.expect(response).to.have.property('aggregates');",
+							"    });",
+							"    ",
+							"    pm.test('Aggregates has byTag', function() {",
+							"        pm.expect(response.aggregates).to.have.property('byTag');",
+							"    });",
+							"    ",
+							"    pm.test('Aggregates has byMethod', function() {",
+							"        pm.expect(response.aggregates).to.have.property('byMethod');",
+							"    });",
+							"    ",
+							"    pm.test('Aggregates has byPath', function() {",
+							"        pm.expect(response.aggregates).to.have.property('byPath');",
+							"    });",
+							"    ",
+							"    // Save failed count for validation",
+							"    pm.environment.set('originalFailed', response.failed);",
+							"    pm.environment.set('originalErrors', response.errors);",
+							"    pm.environment.set('originalTotal', response.total);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"specId\": \"petstore-v3\",\n  \"envName\": \"dev\",\n  \"selection\": {\n    \"mode\": \"tag\",\n    \"tags\": [\"pet\"]\n  }\n}"
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/execution/run",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"run"
+					]
+				},
+				"description": "Execute a test run and verify aggregates are returned. This will save the runId for the retry test."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Retry Failed Tests (Phase 11)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code === 200) {",
+							"    const response = pm.response.json();",
+							"    const originalRunId = pm.environment.get('runId');",
+							"    const originalFailed = parseInt(pm.environment.get('originalFailed'));",
+							"    const originalErrors = parseInt(pm.environment.get('originalErrors'));",
+							"    const expectedRetries = originalFailed + originalErrors;",
+							"    ",
+							"    pm.test('New runId generated', function() {",
+							"        pm.expect(response.runId).to.not.equal(originalRunId);",
+							"    });",
+							"    ",
+							"    if (expectedRetries > 0) {",
+							"        pm.test('Retry count matches failed + errors', function() {",
+							"            pm.expect(response.total).to.equal(expectedRetries);",
+							"        });",
+							"    }",
+							"    ",
+							"    pm.test('Aggregates present in retry response', function() {",
+							"        pm.expect(response).to.have.property('aggregates');",
+							"    });",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"runId\": \"{{runId}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/execution/run",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"retry-failed"
+					]
+				},
+				"description": "Retry only the failed/errored tests from the previous run. Uses the runId saved from the previous request."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Get Run Status",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/api/execution/status/{{runId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"status",
+						"{{runId}}"
+					]
+				},
+				"description": "Get the status of a test run by runId"
+			},
+			"response": []
+		},
+		{
+			"name": "5. Execute Run - Full Spec",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"specId\": \"petstore-v3\",\n  \"envName\": \"dev\",\n  \"selection\": {\n    \"mode\": \"full\"\n  }\n}"
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/execution/run",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"run"
+					]
+				},
+				"description": "Execute all operations in the spec to test comprehensive aggregates"
+			},
+			"response": []
+		},
+		{
+			"name": "6. Execute Run - Multiple Tags",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"specId\": \"petstore-v3\",\n  \"envName\": \"dev\",\n  \"selection\": {\n    \"mode\": \"tag\",\n    \"tags\": [\"pet\", \"store\", \"user\"]\n  }\n}"
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/execution/run",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"run"
+					]
+				},
+				"description": "Execute run with multiple tags to verify aggregate breakdown"
+			},
+			"response": []
+		},
+		{
+			"name": "7. Execute Run by RunId",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"runId\": \"{{runId}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/execution/run",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"execution",
+						"run"
+					]
+				},
+				"description": "Execute an existing run plan by runId"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,1301 @@
+{
+    "info": {
+        "_postman_id": "swagger-ai-agent-collection",
+        "name": "Swagger AI Agent API",
+        "description": "Complete API collection for testing the Swagger AI Agent backend service.\n\nIncludes request chaining with automatic variable storage for:\n- specId\n- envId\n- runId\n- operationId\n\n**Setup:**\n1. Start the server: `npm run dev`\n2. Import this collection\n3. Run requests in order for proper chaining",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000/api",
+            "type": "string"
+        },
+        {
+            "key": "specId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "envId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "envName",
+            "value": "qa",
+            "type": "string"
+        },
+        {
+            "key": "runId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "operationId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Spec APIs",
+            "description": "Swagger/OpenAPI specification management",
+            "item": [
+                {
+                    "name": "1.1 Import Spec from URL",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Parse response",
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "// Store specId for subsequent requests",
+                                    "if (response.specId) {",
+                                    "    pm.collectionVariables.set('specId', response.specId);",
+                                    "    console.log('Stored specId:', response.specId);",
+                                    "}",
+                                    "",
+                                    "// Tests",
+                                    "pm.test('Status code is 200 or 201', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has specId', function () {",
+                                    "    pm.expect(response).to.have.property('specId');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has operationCount', function () {",
+                                    "    pm.expect(response).to.have.property('operationCount');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"source\": {\n    \"type\": \"url\",\n    \"url\": \"https://petstore3.swagger.io/api/v3/openapi.json\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/import",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "import"
+                            ]
+                        },
+                        "description": "Import an OpenAPI/Swagger spec from a URL.\n\nThis will:\n1. Fetch the spec from the URL\n2. Parse and normalize it\n3. Store it in memory\n4. Return a specId for subsequent operations\n\n**Chaining:** The specId is automatically stored for use in other requests."
+                    }
+                },
+                {
+                    "name": "1.2 Get Spec Details",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has spec info', function () {",
+                                    "    pm.expect(response).to.have.property('id');",
+                                    "    pm.expect(response).to.have.property('title');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/{{specId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "{{specId}}"
+                            ]
+                        },
+                        "description": "Get details of an imported spec by ID."
+                    }
+                },
+                {
+                    "name": "1.3 List Operations",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "// Store first operationId for later use",
+                                    "if (response.operations && response.operations.length > 0) {",
+                                    "    pm.collectionVariables.set('operationId', response.operations[0].operationId);",
+                                    "    console.log('Stored operationId:', response.operations[0].operationId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has operations array', function () {",
+                                    "    pm.expect(response).to.have.property('operations');",
+                                    "    pm.expect(response.operations).to.be.an('array');",
+                                    "});",
+                                    "",
+                                    "pm.test('Each operation has required fields', function () {",
+                                    "    if (response.operations.length > 0) {",
+                                    "        const op = response.operations[0];",
+                                    "        pm.expect(op).to.have.property('operationId');",
+                                    "        pm.expect(op).to.have.property('method');",
+                                    "        pm.expect(op).to.have.property('path');",
+                                    "    }",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/{{specId}}/operations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "{{specId}}",
+                                "operations"
+                            ]
+                        },
+                        "description": "List all operations in a spec.\n\n**Chaining:** The first operationId is stored for use in execution requests."
+                    }
+                },
+                {
+                    "name": "1.4 Get Tags",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/{{specId}}/tags",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "{{specId}}",
+                                "tags"
+                            ]
+                        },
+                        "description": "Get all tags and their operation counts from a spec."
+                    }
+                },
+                {
+                    "name": "1.5 Validate Spec",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has valid property', function () {",
+                                    "    pm.expect(response).to.have.property('valid');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/validate",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "validate"
+                            ]
+                        },
+                        "description": "Validate an imported spec for structural issues."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Environment APIs",
+            "description": "Manage named environments (dev, qa, staging, prod) for API testing",
+            "item": [
+                {
+                    "name": "2.1 Create Environment",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "// Store envId for subsequent requests",
+                                    "if (response.id) {",
+                                    "    pm.collectionVariables.set('envId', response.id);",
+                                    "    console.log('Stored envId:', response.id);",
+                                    "}",
+                                    "if (response.name) {",
+                                    "    pm.collectionVariables.set('envName', response.name);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200 or 201', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has environment id', function () {",
+                                    "    pm.expect(response).to.have.property('id');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has correct name', function () {",
+                                    "    pm.expect(response.name).to.equal('qa');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"name\": \"qa\",\n  \"baseUrl\": \"https://petstore3.swagger.io/api/v3\",\n  \"defaultHeaders\": {\n    \"Accept\": \"application/json\",\n    \"Content-Type\": \"application/json\"\n  },\n  \"authConfig\": {\n    \"type\": \"none\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/environment",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "environment"
+                            ]
+                        },
+                        "description": "Create a named environment for a spec.\n\n**Chaining:** The envId and envName are stored for use in execution requests."
+                    }
+                },
+                {
+                    "name": "2.2 List Environments for Spec",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response is an array', function () {",
+                                    "    pm.expect(response).to.be.an('array');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/spec/{{specId}}/environments",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spec",
+                                "{{specId}}",
+                                "environments"
+                            ]
+                        },
+                        "description": "List all environments for a spec."
+                    }
+                },
+                {
+                    "name": "2.3 Get Environment by ID",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/environment/{{envId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "environment",
+                                "{{envId}}"
+                            ]
+                        },
+                        "description": "Get details of a specific environment."
+                    }
+                },
+                {
+                    "name": "2.4 Update Environment",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"baseUrl\": \"https://petstore3.swagger.io/api/v3\",\n  \"defaultHeaders\": {\n    \"Accept\": \"application/json\",\n    \"Content-Type\": \"application/json\",\n    \"X-Custom-Header\": \"test-value\"\n  },\n  \"description\": \"Updated QA environment\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/environment/{{envId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "environment",
+                                "{{envId}}"
+                            ]
+                        },
+                        "description": "Update an existing environment."
+                    }
+                },
+                {
+                    "name": "2.5 Create Dev Environment",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200 or 201', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"name\": \"dev\",\n  \"baseUrl\": \"https://petstore3.swagger.io/api/v3\",\n  \"defaultHeaders\": {\n    \"Accept\": \"application/json\"\n  },\n  \"authConfig\": {\n    \"type\": \"none\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/environment",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "environment"
+                            ]
+                        },
+                        "description": "Create a dev environment for testing multiple environments."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Execution APIs",
+            "description": "Plan and execute API test runs",
+            "item": [
+                {
+                    "name": "3.1 Plan Run (Full)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "// Store runId for subsequent requests",
+                                    "if (response.runId) {",
+                                    "    pm.collectionVariables.set('runId', response.runId);",
+                                    "    console.log('Stored runId:', response.runId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200 or 201', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has runId', function () {",
+                                    "    pm.expect(response).to.have.property('runId');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has testCount', function () {",
+                                    "    pm.expect(response).to.have.property('testCount');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"envName\": \"{{envName}}\",\n  \"selection\": {\n    \"mode\": \"full\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/plan",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "plan"
+                            ]
+                        },
+                        "description": "Plan a test run for all operations.\n\n**Chaining:** The runId is stored for use in execution and status requests."
+                    }
+                },
+                {
+                    "name": "3.2 Plan Run (By Tag)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "if (response.runId) {",
+                                    "    pm.collectionVariables.set('runId', response.runId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200 or 201', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"envName\": \"{{envName}}\",\n  \"selection\": {\n    \"mode\": \"tag\",\n    \"tags\": [\"pet\"]\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/plan",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "plan"
+                            ]
+                        },
+                        "description": "Plan a test run for operations with specific tags."
+                    }
+                },
+                {
+                    "name": "3.3 Execute Run",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "// Store runId if returned",
+                                    "if (response.runId) {",
+                                    "    pm.collectionVariables.set('runId', response.runId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has summary', function () {",
+                                    "    pm.expect(response).to.have.property('summary');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"runId\": \"{{runId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/run",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "run"
+                            ]
+                        },
+                        "description": "Execute a planned test run."
+                    }
+                },
+                {
+                    "name": "3.4 Execute Run (Plan + Run in One)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "if (response.runId) {",
+                                    "    pm.collectionVariables.set('runId', response.runId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"envName\": \"{{envName}}\",\n  \"selection\": {\n    \"mode\": \"single\",\n    \"operationIds\": [\"{{operationId}}\"]\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/run",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "run"
+                            ]
+                        },
+                        "description": "Plan and execute a run in a single call."
+                    }
+                },
+                {
+                    "name": "3.5 Get Run Status",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has summary', function () {",
+                                    "    pm.expect(response).to.have.property('summary');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has results', function () {",
+                                    "    pm.expect(response).to.have.property('results');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/status/{{runId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "status",
+                                "{{runId}}"
+                            ]
+                        },
+                        "description": "Get the status and results of a test run."
+                    }
+                },
+                {
+                    "name": "3.6 Retry Failed Tests",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"runId\": \"{{runId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/execution/retry-failed",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "execution",
+                                "retry-failed"
+                            ]
+                        },
+                        "description": "Retry only the failed tests from a run."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Test Generation APIs",
+            "description": "Generate Axios + Jest test code from specs",
+            "item": [
+                {
+                    "name": "4.1 Generate Axios Tests (Full)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has code', function () {",
+                                    "    pm.expect(response).to.have.property('code');",
+                                    "    pm.expect(response.code).to.be.a('string');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has metadata', function () {",
+                                    "    pm.expect(response).to.have.property('metadata');",
+                                    "    pm.expect(response.metadata).to.have.property('testCount');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"selection\": {\n    \"mode\": \"full\"\n  },\n  \"options\": {\n    \"includeNegativeTests\": true,\n    \"includeAuthTests\": true,\n    \"includeBoundaryTests\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/testgen/generate-axios-tests",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "testgen",
+                                "generate-axios-tests"
+                            ]
+                        },
+                        "description": "Generate Axios + Jest test code for all operations."
+                    }
+                },
+                {
+                    "name": "4.2 Generate Axios Tests (By Tag)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"selection\": {\n    \"mode\": \"tag\",\n    \"tags\": [\"pet\"]\n  },\n  \"options\": {\n    \"includeNegativeTests\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/testgen/generate-axios-tests",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "testgen",
+                                "generate-axios-tests"
+                            ]
+                        },
+                        "description": "Generate tests for operations with specific tags."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. LLM APIs",
+            "description": "LLM-assisted payload generation",
+            "item": [
+                {
+                    "name": "5.1 Build Payload (Schema Only)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "const response = pm.response.json();",
+                                    "pm.test('Response has payload', function () {",
+                                    "    pm.expect(response).to.have.property('payload');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"operationId\": \"{{operationId}}\",\n  \"mode\": \"schema-only\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/llm/build-payload",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "llm",
+                                "build-payload"
+                            ]
+                        },
+                        "description": "Build payload from schema without LLM (uses examples and defaults)."
+                    }
+                },
+                {
+                    "name": "5.2 Build Payload (With LLM)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"operationId\": \"{{operationId}}\",\n  \"mode\": \"schema-with-llm\",\n  \"hints\": {\n    \"locale\": \"US\",\n    \"domain\": \"petstore\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/llm/build-payload",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "llm",
+                                "build-payload"
+                            ]
+                        },
+                        "description": "Build payload with LLM assistance for realistic data.\n\n**Note:** Requires LLM to be configured (GROQ_API_KEY, etc.)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. MCP APIs (Agent Tools)",
+            "description": "MCP tool HTTP bridge for AI agents",
+            "item": [
+                {
+                    "name": "6.1 Health Check",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "const response = pm.response.json();",
+                                    "pm.test('Status is healthy', function () {",
+                                    "    pm.expect(response.status).to.equal('healthy');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "health"
+                            ]
+                        },
+                        "description": "Check MCP server health."
+                    }
+                },
+                {
+                    "name": "6.2 List Available Tools",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has tools array', function () {",
+                                    "    pm.expect(response).to.have.property('tools');",
+                                    "    pm.expect(response.tools).to.be.an('array');",
+                                    "});",
+                                    "",
+                                    "pm.test('Has expected tools', function () {",
+                                    "    const toolNames = response.tools.map(t => t.name);",
+                                    "    pm.expect(toolNames).to.include('swagger_list_operations');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/tools",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "tools"
+                            ]
+                        },
+                        "description": "List all available MCP tools."
+                    }
+                },
+                {
+                    "name": "6.3 MCP: List Operations",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/swagger/list-operations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "swagger",
+                                "list-operations"
+                            ]
+                        },
+                        "description": "MCP tool: List operations in a spec."
+                    }
+                },
+                {
+                    "name": "6.4 MCP: Plan Run",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "",
+                                    "if (response.runId) {",
+                                    "    pm.collectionVariables.set('runId', response.runId);",
+                                    "}",
+                                    "",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"envName\": \"{{envName}}\",\n  \"selection\": {\n    \"mode\": \"full\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/swagger/plan-run",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "swagger",
+                                "plan-run"
+                            ]
+                        },
+                        "description": "MCP tool: Plan a test run."
+                    }
+                },
+                {
+                    "name": "6.5 MCP: Execute Operation",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"envName\": \"{{envName}}\",\n  \"operationId\": \"{{operationId}}\",\n  \"overrides\": {\n    \"pathParams\": {},\n    \"query\": {},\n    \"headers\": {}\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/swagger/execute-operation",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "swagger",
+                                "execute-operation"
+                            ]
+                        },
+                        "description": "MCP tool: Execute a single operation."
+                    }
+                },
+                {
+                    "name": "6.6 MCP: Generate Tests",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"specId\": \"{{specId}}\",\n  \"selection\": {\n    \"mode\": \"tag\",\n    \"tags\": [\"pet\"]\n  },\n  \"options\": {\n    \"includeNegativeTests\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/swagger/generate-axios-tests",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "swagger",
+                                "generate-axios-tests"
+                            ]
+                        },
+                        "description": "MCP tool: Generate Axios tests."
+                    }
+                },
+                {
+                    "name": "6.7 Generic Tool Invoke",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.expect(pm.response.code).to.equal(200);",
+                                    "});",
+                                    "",
+                                    "const response = pm.response.json();",
+                                    "pm.test('Response has success', function () {",
+                                    "    pm.expect(response).to.have.property('success');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"toolName\": \"swagger_list_operations\",\n  \"input\": {\n    \"specId\": \"{{specId}}\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/mcp/invoke",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "mcp",
+                                "invoke"
+                            ]
+                        },
+                        "description": "Generic MCP tool invocation endpoint."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. Cleanup",
+            "description": "Cleanup operations (optional)",
+            "item": [
+                {
+                    "name": "7.1 Delete Environment",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200 or 204', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/environment/{{envId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "environment",
+                                "{{envId}}"
+                            ]
+                        },
+                        "description": "Delete an environment."
+                    }
+                }
+            ]
+        }
+    ]
+}

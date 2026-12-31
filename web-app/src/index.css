@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind v4 ignores `darkMode: ["class"]` in tailwind.config.js, so `dark:`
+ * utilities followed the OS setting while the app toggles a `.dark` class on
+ * <html>. That mismatch produced white cards with near-white text. Bind the
+ * dark variant to the class the theme store actually sets.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Ensure input text is always visible */
+  input,
+  textarea,
+  select {
+    color: #1e293b;
+    /* slate-900 for light mode */
+    background-color: #ffffff;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    color: #f8fafc;
+    /* slate-50 for dark mode */
+    background-color: #1e293b;
+    /* slate-900 */
+  }
+
+  /* Placeholder styling */
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
+    /* slate-400 */
+    opacity: 1;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #64748b;
+    /* slate-500 */
+    opacity: 1;
+  }
+
+  /* Handle browser autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1e293b;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+/*
+ * Dark-mode fallback for components that only declare light colours.
+ * `:where(.dark)` adds no specificity and `:not([class*="dark:…"])` skips
+ * elements that already define their own dark colour, so explicit
+ * `dark:` utilities always win.
+ */
+@layer utilities {
+  :where(.dark) .bg-white:not([class*="dark:bg-"]) { background-color: #1e293b; }
+  :where(.dark) .bg-slate-50:not([class*="dark:bg-"]) { background-color: #0f172a; }
+  :where(.dark) .bg-slate-100:not([class*="dark:bg-"]) { background-color: #334155; }
+  :where(.dark) .bg-slate-200:not([class*="dark:bg-"]) { background-color: #475569; }
+  :where(.dark) .bg-red-50:not([class*="dark:bg-"]) { background-color: rgb(127 29 29 / 0.25); }
+  :where(.dark) .bg-green-50:not([class*="dark:bg-"]) { background-color: rgb(20 83 45 / 0.3); }
+  :where(.dark) .bg-emerald-50:not([class*="dark:bg-"]) { background-color: rgb(6 78 59 / 0.3); }
+  :where(.dark) .bg-amber-50:not([class*="dark:bg-"]) { background-color: rgb(120 53 15 / 0.3); }
+  :where(.dark) .bg-yellow-50:not([class*="dark:bg-"]) { background-color: rgb(113 63 18 / 0.3); }
+  :where(.dark) .bg-blue-50:not([class*="dark:bg-"]) { background-color: rgb(30 58 138 / 0.3); }
+  :where(.dark) .bg-violet-50:not([class*="dark:bg-"]),
+  :where(.dark) .bg-purple-50:not([class*="dark:bg-"]) { background-color: rgb(76 29 149 / 0.3); }
+
+  /* Tinted badges / pills (method badges, status chips, secondary buttons) */
+  :where(.dark) .bg-blue-100:not([class*="dark:bg-"]),
+  :where(.dark) .bg-sky-100:not([class*="dark:bg-"]) { background-color: rgb(30 64 175 / 0.35); }
+  :where(.dark) .bg-green-100:not([class*="dark:bg-"]),
+  :where(.dark) .bg-emerald-100:not([class*="dark:bg-"]) { background-color: rgb(22 101 52 / 0.35); }
+  :where(.dark) .bg-amber-100:not([class*="dark:bg-"]),
+  :where(.dark) .bg-yellow-100:not([class*="dark:bg-"]),
+  :where(.dark) .bg-orange-100:not([class*="dark:bg-"]) { background-color: rgb(146 64 14 / 0.35); }
+  :where(.dark) .bg-red-100:not([class*="dark:bg-"]) { background-color: rgb(153 27 27 / 0.35); }
+  :where(.dark) .bg-purple-100:not([class*="dark:bg-"]),
+  :where(.dark) .bg-violet-100:not([class*="dark:bg-"]) { background-color: rgb(91 33 182 / 0.35); }
+  :where(.dark) .bg-gray-100:not([class*="dark:bg-"]) { background-color: #334155; }
+  :where(.dark) .hover\:bg-amber-200:not([class*="dark:hover:bg-"]):hover { background-color: rgb(146 64 14 / 0.55); }
+  :where(.dark) .text-purple-700:not([class*="dark:text-"]),
+  :where(.dark) .text-violet-700:not([class*="dark:text-"]) { color: #c4b5fd; }
+  :where(.dark) .text-orange-700:not([class*="dark:text-"]) { color: #fdba74; }
+  :where(.dark) .text-blue-600:not([class*="dark:text-"]) { color: #60a5fa; }
+
+  :where(.dark) .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+  :where(.dark) .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover { background-color: #334155; }
+  :where(.dark) .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover { background-color: #475569; }
+  :where(.dark) .hover\:bg-white\/50:not([class*="dark:hover:bg-"]):hover { background-color: rgb(255 255 255 / 0.05); }
+  :where(.dark) .hover\:bg-blue-100:not([class*="dark:hover:bg-"]):hover { background-color: rgb(30 58 138 / 0.45); }
+
+  :where(.dark) .from-emerald-50:not([class*="dark:from-"]) { --tw-gradient-from: rgb(6 78 59 / 0.35); }
+  :where(.dark) .to-cyan-50:not([class*="dark:to-"]) { --tw-gradient-to: rgb(22 78 99 / 0.35); }
+  :where(.dark) .from-violet-50:not([class*="dark:from-"]),
+  :where(.dark) .from-purple-50:not([class*="dark:from-"]) { --tw-gradient-from: rgb(76 29 149 / 0.35); }
+  :where(.dark) .to-blue-50:not([class*="dark:to-"]),
+  :where(.dark) .to-indigo-50:not([class*="dark:to-"]) { --tw-gradient-to: rgb(30 58 138 / 0.35); }
+
+  :where(.dark) .text-slate-900:not([class*="dark:text-"]),
+  :where(.dark) .text-slate-800:not([class*="dark:text-"]),
+  :where(.dark) .text-gray-900:not([class*="dark:text-"]) { color: #f1f5f9; }
+  :where(.dark) .text-slate-700:not([class*="dark:text-"]),
+  :where(.dark) .text-gray-700:not([class*="dark:text-"]) { color: #e2e8f0; }
+  :where(.dark) .text-slate-600:not([class*="dark:text-"]),
+  :where(.dark) .text-gray-600:not([class*="dark:text-"]) { color: #cbd5e1; }
+  :where(.dark) .text-slate-500:not([class*="dark:text-"]),
+  :where(.dark) .text-gray-500:not([class*="dark:text-"]) { color: #94a3b8; }
+  :where(.dark) .text-red-700:not([class*="dark:text-"]),
+  :where(.dark) .text-red-600:not([class*="dark:text-"]) { color: #fca5a5; }
+  :where(.dark) .text-green-700:not([class*="dark:text-"]) { color: #86efac; }
+  :where(.dark) .text-emerald-800:not([class*="dark:text-"]) { color: #6ee7b7; }
+  :where(.dark) .text-amber-700:not([class*="dark:text-"]),
+  :where(.dark) .text-amber-800:not([class*="dark:text-"]) { color: #fcd34d; }
+  :where(.dark) .text-blue-700:not([class*="dark:text-"]),
+  :where(.dark) .text-blue-800:not([class*="dark:text-"]) { color: #93c5fd; }
+
+  :where(.dark) .border-slate-100:not([class*="dark:border-"]),
+  :where(.dark) .border-slate-200:not([class*="dark:border-"]),
+  :where(.dark) .border-slate-300:not([class*="dark:border-"]),
+  :where(.dark) .border-gray-200:not([class*="dark:border-"]) { border-color: #334155; }
+  :where(.dark) .border-red-200:not([class*="dark:border-"]) { border-color: rgb(153 27 27 / 0.6); }
+  :where(.dark) .border-green-200:not([class*="dark:border-"]),
+  :where(.dark) .border-emerald-200:not([class*="dark:border-"]) { border-color: rgb(6 95 70 / 0.6); }
+  :where(.dark) .border-amber-200:not([class*="dark:border-"]) { border-color: rgb(146 64 14 / 0.6); }
+  :where(.dark) .border-blue-200:not([class*="dark:border-"]) { border-color: rgb(30 64 175 / 0.6); }
+  :where(.dark) .divide-slate-200:not([class*="dark:divide-"]) > :not(:last-child) { border-color: #334155; }
+}

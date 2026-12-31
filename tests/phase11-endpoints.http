@@ -1,0 +1,66 @@
+### Phase 11: Retry Failed Tests + Basic Reporting
+### This file documents the new endpoints added in Phase 11
+
+### 1. Execute a run (now returns aggregates)
+POST http://localhost:3000/api/execution/run
+Content-Type: application/json
+
+{
+  "specId": "petstore-v3",
+  "envName": "dev",
+  "selection": {
+    "mode": "tag",
+    "tags": ["pet"]
+  }
+}
+
+### 2. Retry failed tests from a previous run
+POST http://localhost:3000/api/execution/retry-failed
+Content-Type: application/json
+
+{
+  "runId": "run-xxx-xxx-xxx"
+}
+
+### 3. Execute run by existing runId (returns aggregates)
+POST http://localhost:3000/api/execution/run
+Content-Type: application/json
+
+{
+  "runId": "run-xxx-xxx-xxx"
+}
+
+### Expected Response Structure (with aggregates):
+# {
+#   "runId": "run-xxx-xxx-xxx",
+#   "specId": "petstore-v3",
+#   "envName": "dev",
+#   "total": 10,
+#   "passed": 7,
+#   "failed": 2,
+#   "errors": 1,
+#   "results": [...],
+#   "startedAt": "2024-01-01T00:00:00.000Z",
+#   "finishedAt": "2024-01-01T00:01:00.000Z",
+#   "aggregates": {
+#     "byTag": {
+#       "pet": { "total": 5, "passed": 3, "failed": 1, "errors": 1 },
+#       "store": { "total": 5, "passed": 4, "failed": 1, "errors": 0 }
+#     },
+#     "byMethod": {
+#       "GET": { "total": 6, "passed": 5, "failed": 1, "errors": 0 },
+#       "POST": { "total": 4, "passed": 2, "failed": 1, "errors": 1 }
+#     },
+#     "byPath": {
+#       "/pet/{petId}": { "total": 2, "passed": 1, "failed": 0, "errors": 1 },
+#       "/store/order": { "total": 3, "passed": 3, "failed": 0, "errors": 0 }
+#     }
+#   }
+# }
+
+### Notes:
+# - The /execution/run endpoint now includes optional "aggregates" field in response
+# - The /execution/retry-failed endpoint retries only failed/errored tests from a previous run
+# - The retry creates a new temporary RunPlan with filtered tests and returns a new RunReport
+# - Aggregates provide breakdown by tag, HTTP method, and path
+# - Each aggregate shows: total, passed, failed, errors count
